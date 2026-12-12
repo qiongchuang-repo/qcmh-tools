@@ -448,7 +448,7 @@ async function parseDy(){
       d.options.forEach(op=>{
         const meta=[op.width&&op.height?(op.width+'×'+op.height):'',op.fps?(op.fps+'fps'):'',op.size_mb?(op.size_mb+'MB'):''].filter(Boolean).join(' · ');
         html+='<a class="btn" style="display:inline-block;text-decoration:none;margin:8px 8px 0 0" href="'+op.url+
-          '" target="_blank" rel="noopener">⬇️ '+op.label+(meta?'（'+meta+'）':'')+'</a>';});
+          '" target="_blank" rel="noopener noreferrer">⬇️ '+op.label+(meta?'（'+meta+'）':'')+'</a>';});
       html+='<br><span style="font-size:12px;color:#8b93a7">点按钮打开视频，长按/右键保存即可</span>';
       o.innerHTML=html;
     }else{o.textContent='❌ '+d.error;}
