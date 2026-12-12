@@ -1,104 +1,84 @@
 #!/usr/bin/env python3
-"""Tiny tools API for qcmh.us.ci: visitor IP + Douyin share-link parser."""
+"""Tiny tools API for qcmh.us.ci: visitor IP + Douyin share-link parser.
+Parser uses Douyin's app detail endpoint (api.amemv.com), no cookie/signature.
+Method reference: github.com/jiuhunwl/short_videos (MIT)."""
 import json, re, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) "
-      "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1")
+MOBILE_UA = ("Mozilla/5.0 (Linux; Android 13; 2210132C Build/TKQ1.220829.002) "
+             "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Mobile Safari/537.36")
+DESKTOP_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36")
 
-def fetch(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def fetch(url, ua, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": ua})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.geturl(), r.read().decode("utf-8", "ignore")
 
-def clean(u):
-    return u.replace("\\u002F", "/").replace("\\/", "/").replace("playwm", "play")
-
-def find_videos(obj, out):
-    """Recursively collect aweme-like dicts that carry video info."""
-    if isinstance(obj, dict):
-        v = obj.get("video")
-        if isinstance(v, dict) and ("play_addr" in v or "bit_rate" in v):
-            out.append(obj)
-        for val in obj.values():
-            find_videos(val, out)
-    elif isinstance(obj, list):
-        for item in obj:
-            find_videos(item, out)
-
-def options_from_aweme(aweme):
-    v = aweme.get("video") or {}
-    opts, seen = [], set()
-    for br in v.get("bit_rate") or []:
-        pa = br.get("play_addr") or {}
-        urls = pa.get("url_list") or []
-        if not urls:
-            continue
-        h = pa.get("height") or br.get("height") or 0
-        w = pa.get("width") or br.get("width") or 0
-        fps = br.get("fps") or v.get("fps") or ""
-        label = br.get("gear_name") or (f"{h}P" if h else "标清")
-        key = (label, w, h)
-        if key in seen:
-            continue
-        seen.add(key)
-        opts.append({"label": label, "width": w, "height": h,
-                     "fps": fps, "url": clean(urls[0])})
-    if not opts:
-        pa = v.get("play_addr") or {}
-        urls = pa.get("url_list") or []
-        if urls:
-            opts.append({"label": "原画", "width": pa.get("width") or v.get("width") or 0,
-                         "height": pa.get("height") or v.get("height") or 0,
-                         "fps": v.get("fps") or "", "url": clean(urls[0])})
-    # highest resolution first; mark the top one as 原画
-    opts.sort(key=lambda o: (o["height"], o["width"]), reverse=True)
-    if opts and len(opts) > 1:
-        opts[0] = dict(opts[0], label="原画 " + opts[0]["label"])
-    return opts
-
 def parse_douyin(text):
-    m = re.search(r"https?://[^\s]+", text)
+    m = re.search(r"https?://[^\s\"'<>]+", text)
     if not m:
         return {"ok": False, "error": "没找到链接，把抖音分享文案整段粘贴进来"}
+    url = m.group(0).rstrip("'\"，。；,.;")
     try:
-        final, _ = fetch(m.group(0))
+        final, _ = fetch(url, DESKTOP_UA)
     except Exception as e:
         return {"ok": False, "error": f"打开分享链接失败：{e}"}
-    m = (re.search(r"/video/(\d+)", final) or re.search(r"modal_id=(\d+)", final)
-         or re.search(r"aweme_id=(\d+)", final) or re.search(r"item_ids=(\d+)", final))
+    m = (re.search(r"/video/(\d+)", final) or re.search(r"/note/(\d+)", final)
+         or re.search(r"modal_id=(\d+)", final) or re.search(r"aweme_id=(\d+)", final))
     if not m:
         if "/user/" in final or "sec_uid" in final:
             return {"ok": False, "error": "这是主页分享链接，不是视频链接。在抖音里打开具体视频，点分享复制链接再粘贴"}
         return {"ok": False, "error": "没解析到视频 ID，确认粘贴的是视频分享链接"}
     vid = m.group(1)
+
+    api = ("https://api.amemv.com/aweme/v1/aweme/detail/?" + urllib.parse.urlencode({
+        "aweme_id": vid, "aid": "6383", "device_platform": "web",
+        "version_code": "190500", "version_name": "19.5.0"}))
     try:
-        _, html = fetch(f"https://www.iesdouyin.com/share/video/{vid}/")
+        req = urllib.request.Request(api, headers={
+            "User-Agent": MOBILE_UA, "Accept": "application/json, text/plain, */*"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8", "ignore"))
     except Exception as e:
         return {"ok": False, "error": f"获取视频信息失败：{e}"}
 
-    title, options = "", []
-    rm = re.search(r"window\._ROUTER_DATA\s*=\s*(\{.*?\})\s*</script>", html, re.S)
-    if rm:
-        try:
-            data = json.loads(rm.group(1))
-            found = []
-            find_videos(data, found)
-            for aweme in found:
-                options = options_from_aweme(aweme)
-                if options:
-                    title = aweme.get("desc") or ""
-                    break
-        except Exception:
-            pass
-    if not options:  # regex fallback
-        m2 = re.search(r'(https?://[^"\\]+?/playwm/[^"\\]+)', html)
-        if m2:
-            options = [{"label": "原画", "width": 0, "height": 0,
-                        "fps": "", "url": clean(m2.group(1))}]
+    detail = data.get("aweme_detail") or {}
+    if not detail:
+        fd = data.get("filter_detail") or {}
+        return {"ok": False, "error": fd.get("detail_msg") or "作品不见了，可能已删除或设为私密"}
+    v = detail.get("video") or {}
+
+    # one option per height: highest bitrate, prefer non-H265 for compatibility
+    best = {}
+    for br in v.get("bit_rate") or []:
+        pa = br.get("play_addr") or {}
+        urls = pa.get("url_list") or []
+        h, w = pa.get("height") or 0, pa.get("width") or 0
+        if not urls or not h:
+            continue
+        score = (0 if br.get("is_h265") else 1, br.get("bit_rate") or 0)
+        if h not in best or score > best[h][0]:
+            best[h] = (score, {
+                "label": f"{min(w, h)}P", "width": w, "height": h,
+                "fps": br.get("FPS") or "",
+                "size_mb": round((pa.get("data_size") or 0) / 1048576, 1),
+                "url": urls[0].replace("playwm", "play")})
+    options = [best[h][1] for h in sorted(best, reverse=True)]
     if not options:
-        return {"ok": False, "error": "抖音改版或触发了反爬，这条暂时解析不了，换一条试试"}
-    return {"ok": True, "video_id": vid, "title": title[:120], "options": options}
+        pa = v.get("play_addr") or {}
+        urls = pa.get("url_list") or []
+        if urls:
+            options = [{"label": "原画", "width": pa.get("width") or 0,
+                        "height": pa.get("height") or 0, "fps": "",
+                        "size_mb": round((pa.get("data_size") or 0) / 1048576, 1),
+                        "url": urls[0].replace("playwm", "play")}]
+    if not options:
+        return {"ok": False, "error": "这条可能是图集，暂不支持解析"}
+    if len(options) > 1:
+        options[0] = dict(options[0], label="原画 " + options[0]["label"])
+    return {"ok": True, "video_id": vid,
+            "title": (detail.get("desc") or "")[:120], "options": options}
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
