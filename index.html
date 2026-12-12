@@ -444,9 +444,13 @@ async function parseDy(){
     const r=await fetch('/api/douyin?url='+encodeURIComponent(v));
     const d=await r.json();
     if(d.ok){
-      o.innerHTML=(d.title?('标题：'+d.title+'<br>'):'')+
-        '<a href="'+d.url+'" target="_blank" rel="noopener" style="color:#f9a8d4;font-weight:700">⬇️ 点这里打开无水印视频</a>'+
-        '<br><span style="font-size:12px;color:#8b93a7">打开后长按/右键保存即可</span>';
+      let html=(d.title?('标题：'+d.title+'<br>'):'')+'<span style="color:#8b93a7;font-size:13px">选择清晰度下载（无水印）：</span><br>';
+      d.options.forEach(op=>{
+        const meta=[op.width&&op.height?(op.width+'×'+op.height):'',op.fps?(op.fps+'fps'):''].filter(Boolean).join(' · ');
+        html+='<a class="btn" style="display:inline-block;text-decoration:none;margin:8px 8px 0 0" href="'+op.url+
+          '" target="_blank" rel="noopener">⬇️ '+op.label+(meta?'（'+meta+'）':'')+'</a>';});
+      html+='<br><span style="font-size:12px;color:#8b93a7">点按钮打开视频，长按/右键保存即可</span>';
+      o.innerHTML=html;
     }else{o.textContent='❌ '+d.error;}
   }catch(e){o.textContent='❌ 请求失败，稍后再试';}}
 async function queryIp(){
