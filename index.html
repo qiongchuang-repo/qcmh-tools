@@ -119,7 +119,8 @@
     color:#eef1f8;text-decoration:none;transition:all .18s ease}
   .ai-btn:hover{transform:translateY(-2px);border-color:rgba(249,168,212,.6);background:rgba(255,255,255,.08)}
   .ai-btn .e{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;
-    justify-content:center;font-size:19px}
+    justify-content:center;background:#fff;overflow:hidden}
+  .ai-btn .e img{width:24px;height:24px;object-fit:contain}
   .ai-btn b{display:block;font-size:14.5px}
   .ai-btn small{display:block;font-size:11.5px;color:#8b93a7;margin-top:1px}
   footer{margin-top:48px;color:#5b6376;font-size:12.5px;letter-spacing:1px}
@@ -674,22 +675,22 @@ openTool('dy','🎬','抖音无水印');
 
 <script>
 const AIS=[
- ['✨','Muse','就是我 · 个人助理','https://muse.ai','linear-gradient(135deg,#ec4899,#8b5cf6)'],
- ['🟢','ChatGPT','OpenAI · 通用对话','https://chatgpt.com','linear-gradient(135deg,#10a37f,#0b7a5c)'],
- ['🟠','Claude','Anthropic · 长文写作','https://claude.ai','linear-gradient(135deg,#d97757,#b85c38)'],
- ['🐋','DeepSeek','深度求索 · 国产之光','https://chat.deepseek.com','linear-gradient(135deg,#4d6bfe,#2f4bd7)'],
- ['♊','Gemini','Google · 多模态','https://gemini.google.com','linear-gradient(135deg,#4285f4,#9b72cb)'],
- ['🌙','Kimi','月之暗面 · 长文本','https://kimi.com','linear-gradient(135deg,#111827,#374151)'],
- ['🫘','豆包','字节跳动 · 日常助手','https://www.doubao.com','linear-gradient(135deg,#3b82f6,#06b6d4)'],
- ['☁️','通义千问','阿里巴巴 · 通义系列','https://tongyi.aliyun.com','linear-gradient(135deg,#7c3aed,#4f46e5)'],
- ['🐻','文心一言','百度 · 文心大模型','https://yiyan.baidu.com','linear-gradient(135deg,#315efb,#1d4ed8)'],
- ['𝕏','Grok','xAI · 实时资讯','https://grok.com','linear-gradient(135deg,#000,#333)'],
- ['🔎','Perplexity','AI 搜索 · 带引用','https://www.perplexity.ai','linear-gradient(135deg,#20808d,#155e66)'],
- ['🎨','即梦','字节 · AI 绘图','https://jimeng.jianying.com','linear-gradient(135deg,#f59e0b,#ef4444)'],
- ['🎬','可灵','快手 · AI 视频','https://klingai.com','linear-gradient(135deg,#8b5cf6,#ec4899)']];
-document.getElementById('ai-grid').innerHTML=AIS.map(([e,name,desc,url,bg])=>
+ ['Muse','就是我 · 个人助理','https://muse.ai','muse.ai'],
+ ['ChatGPT','OpenAI · 通用对话','https://chatgpt.com','chatgpt.com'],
+ ['Claude','Anthropic · 长文写作','https://claude.ai','claude.ai'],
+ ['DeepSeek','深度求索 · 国产之光','https://chat.deepseek.com','deepseek.com'],
+ ['Gemini','Google · 多模态','https://gemini.google.com','gemini.google.com'],
+ ['Kimi','月之暗面 · 长文本','https://kimi.com','kimi.com'],
+ ['豆包','字节跳动 · 日常助手','https://www.doubao.com','doubao.com'],
+ ['通义千问','阿里巴巴 · 通义系列','https://tongyi.aliyun.com','tongyi.aliyun.com'],
+ ['文心一言','百度 · 文心大模型','https://yiyan.baidu.com','yiyan.baidu.com'],
+ ['Grok','xAI · 实时资讯','https://grok.com','grok.com'],
+ ['Perplexity','AI 搜索 · 带引用','https://www.perplexity.ai','perplexity.ai'],
+ ['即梦','字节 · AI 绘图','https://jimeng.jianying.com','jimeng.jianying.com'],
+ ['可灵','快手 · AI 视频','https://klingai.com','klingai.com']];
+document.getElementById('ai-grid').innerHTML=AIS.map(([name,desc,url,domain])=>
  '<a class="ai-btn" href="'+url+'" target="_blank" rel="noopener">'+
- '<span class="e" style="background:'+bg+'">'+e+'</span>'+
+ '<span class="e"><img src="https://www.google.com/s2/favicons?domain='+domain+'&sz=64" alt="'+name+'" loading="lazy"></span>'+
  '<span><b>'+name+'</b><small>'+desc+'</small></span></a>').join('');
 </script>
 </body>
