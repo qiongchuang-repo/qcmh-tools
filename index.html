@@ -101,11 +101,11 @@
     font-size:15px;outline:none}
   #tool-search:focus{border-color:rgba(249,168,212,.8)}
   #cats{margin-top:14px}
-  #tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:9px;margin-top:14px}
-  .tool-btn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 6px 13px;
+  #tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:14px}
+  .tool-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 2px 10px;
     border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);
-    color:#dbe1ee;font-size:13.5px;cursor:pointer;transition:all .18s ease}
-  .tool-btn .e{font-size:24px;line-height:1}
+    color:#dbe1ee;font-size:12.5px;cursor:pointer;transition:all .18s ease;white-space:nowrap}
+  .tool-btn .e{font-size:21px;line-height:1}
   .tool-btn:hover{transform:translateY(-2px);border-color:rgba(196,181,253,.55)}
   .tool-btn.on{background:linear-gradient(135deg,rgba(236,72,153,.32),rgba(139,92,246,.32));
     border-color:rgba(249,168,212,.75);color:#fff;font-weight:700}
@@ -155,8 +155,8 @@
     <h3>实用工具箱</h3>
     <input id="tool-search" type="search" placeholder="🔍 搜索工具，如：抖音 / 密码 / 天气">
     <div class="tabs" id="cats">
-      <button class="tab on" onclick="showCat('all',this)">全部</button>
-      <button class="tab" onclick="showCat('net',this)">🌐 网络</button>
+      <button class="tab" onclick="showCat('all',this)">全部</button>
+      <button class="tab on" onclick="showCat('net',this)">🌐 网络</button>
       <button class="tab" onclick="showCat('office',this)">💼 办公</button>
       <button class="tab" onclick="showCat('codec',this)">🔤 编解码</button>
       <button class="tab" onclick="showCat('dev',this)">🛠️ 开发</button>
@@ -640,7 +640,7 @@ const TOOLS=[
  ['color','🎨','颜色转换','dev'],
  ['img','🖼️','图片压缩','life'],['bmi','⚖️','BMI 计算','life'],
  ['unit','📏','单位换算','life'],['rand','🎲','随机抽奖','life']];
-let curCat='all',curTool='dy';
+let curCat='net',curTool='dy';
 const grid=document.getElementById('tool-grid');
 function renderGrid(){
   const q=document.getElementById('tool-search').value.trim().toLowerCase();
@@ -651,7 +651,7 @@ function renderGrid(){
       const b=document.createElement('button');
       b.className='tool-btn'+(id===curTool?' on':'');
       b.innerHTML='<span class="e">'+e+'</span>'+name;
-      b.onclick=()=>openTool(id,e,name);
+      b.onclick=()=>{openTool(id,e,name);document.getElementById('tool-title').scrollIntoView({behavior:'smooth',block:'start'});};
       grid.appendChild(b);});
   if(!grid.children.length)
     grid.innerHTML='<p style="grid-column:1/-1;color:#8b93a7;font-size:14px;padding:8px 2px">没找到这个工具，换个关键词试试</p>';
