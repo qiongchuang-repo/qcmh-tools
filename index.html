@@ -112,6 +112,16 @@
   .tool{margin-top:14px;padding:18px;border-radius:16px;background:rgba(0,0,0,.28);
     border:1px solid rgba(255,255,255,.07)}
   .tool .btn{margin-top:10px;margin-right:8px}
+
+  #ai-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+  .ai-btn{display:flex;align-items:center;gap:11px;padding:14px 15px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);
+    color:#eef1f8;text-decoration:none;transition:all .18s ease}
+  .ai-btn:hover{transform:translateY(-2px);border-color:rgba(249,168,212,.6);background:rgba(255,255,255,.08)}
+  .ai-btn .e{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;
+    justify-content:center;font-size:19px}
+  .ai-btn b{display:block;font-size:14.5px}
+  .ai-btn small{display:block;font-size:11.5px;color:#8b93a7;margin-top:1px}
   footer{margin-top:48px;color:#5b6376;font-size:12.5px;letter-spacing:1px}
   @media (max-width:520px){ h1{font-size:44px} .stat{padding:0 16px} .bento{grid-template-columns:1fr} .card.wide{grid-column:span 1} }
 </style>
@@ -133,6 +143,12 @@
   </div>
 
 
+
+  <div class="card wide" style="margin-top:34px;text-align:left">
+    <div class="icon">🤖</div>
+    <h3>AI 导航 · 点一下直达</h3>
+    <div id="ai-grid"></div>
+  </div>
   <div class="card wide" style="margin-top:34px;text-align:left">
     <div class="icon">🧰</div>
     <h3>实用工具箱</h3>
@@ -654,6 +670,27 @@ function showCat(cat,btn){
 }
 document.getElementById('tool-search').addEventListener('input',renderGrid);
 openTool('dy','🎬','抖音无水印');
+</script>
+
+<script>
+const AIS=[
+ ['✨','Muse','就是我 · 个人助理','https://muse.ai','linear-gradient(135deg,#ec4899,#8b5cf6)'],
+ ['🟢','ChatGPT','OpenAI · 通用对话','https://chatgpt.com','linear-gradient(135deg,#10a37f,#0b7a5c)'],
+ ['🟠','Claude','Anthropic · 长文写作','https://claude.ai','linear-gradient(135deg,#d97757,#b85c38)'],
+ ['🐋','DeepSeek','深度求索 · 国产之光','https://chat.deepseek.com','linear-gradient(135deg,#4d6bfe,#2f4bd7)'],
+ ['♊','Gemini','Google · 多模态','https://gemini.google.com','linear-gradient(135deg,#4285f4,#9b72cb)'],
+ ['🌙','Kimi','月之暗面 · 长文本','https://kimi.com','linear-gradient(135deg,#111827,#374151)'],
+ ['🫘','豆包','字节跳动 · 日常助手','https://www.doubao.com','linear-gradient(135deg,#3b82f6,#06b6d4)'],
+ ['☁️','通义千问','阿里巴巴 · 通义系列','https://tongyi.aliyun.com','linear-gradient(135deg,#7c3aed,#4f46e5)'],
+ ['🐻','文心一言','百度 · 文心大模型','https://yiyan.baidu.com','linear-gradient(135deg,#315efb,#1d4ed8)'],
+ ['𝕏','Grok','xAI · 实时资讯','https://grok.com','linear-gradient(135deg,#000,#333)'],
+ ['🔎','Perplexity','AI 搜索 · 带引用','https://www.perplexity.ai','linear-gradient(135deg,#20808d,#155e66)'],
+ ['🎨','即梦','字节 · AI 绘图','https://jimeng.jianying.com','linear-gradient(135deg,#f59e0b,#ef4444)'],
+ ['🎬','可灵','快手 · AI 视频','https://klingai.com','linear-gradient(135deg,#8b5cf6,#ec4899)']];
+document.getElementById('ai-grid').innerHTML=AIS.map(([e,name,desc,url,bg])=>
+ '<a class="ai-btn" href="'+url+'" target="_blank" rel="noopener">'+
+ '<span class="e" style="background:'+bg+'">'+e+'</span>'+
+ '<span><b>'+name+'</b><small>'+desc+'</small></span></a>').join('');
 </script>
 </body>
 </html>
