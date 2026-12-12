@@ -95,6 +95,23 @@
   .mini{padding:5px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
     background:transparent;color:#cbd2e1;font-size:12.5px;cursor:pointer;margin-left:6px}
   .mini:hover{border-color:#f9a8d4;color:#f9a8d4}
+
+  #tool-search{width:100%;margin-top:16px;padding:14px 18px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.4);color:#f2f4fa;
+    font-size:15px;outline:none}
+  #tool-search:focus{border-color:rgba(249,168,212,.8)}
+  #cats{margin-top:14px}
+  #tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+  .tool-btn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 6px 13px;
+    border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);
+    color:#dbe1ee;font-size:13.5px;cursor:pointer;transition:all .18s ease}
+  .tool-btn .e{font-size:24px;line-height:1}
+  .tool-btn:hover{transform:translateY(-2px);border-color:rgba(196,181,253,.55)}
+  .tool-btn.on{background:linear-gradient(135deg,rgba(236,72,153,.32),rgba(139,92,246,.32));
+    border-color:rgba(249,168,212,.75);color:#fff;font-weight:700}
+  .tool{margin-top:14px;padding:18px;border-radius:16px;background:rgba(0,0,0,.28);
+    border:1px solid rgba(255,255,255,.07)}
+  .tool .btn{margin-top:10px;margin-right:8px}
   footer{margin-top:48px;color:#5b6376;font-size:12.5px;letter-spacing:1px}
   @media (max-width:520px){ h1{font-size:44px} .stat{padding:0 16px} .bento{grid-template-columns:1fr} .card.wide{grid-column:span 1} }
 </style>
@@ -119,45 +136,17 @@
   <div class="card wide" style="margin-top:34px;text-align:left">
     <div class="icon">🧰</div>
     <h3>实用工具箱</h3>
+    <input id="tool-search" type="search" placeholder="🔍 搜索工具，如：抖音 / 密码 / 天气">
     <div class="tabs" id="cats">
       <button class="tab on" onclick="showCat('all',this)">全部</button>
-      <button class="tab" onclick="showCat('net',this)">🌐 网络工具</button>
+      <button class="tab" onclick="showCat('net',this)">🌐 网络</button>
+      <button class="tab" onclick="showCat('office',this)">💼 办公</button>
       <button class="tab" onclick="showCat('codec',this)">🔤 编解码</button>
-      <button class="tab" onclick="showCat('dev',this)">🛠️ 开发工具</button>
-      <button class="tab" onclick="showCat('life',this)">🍀 生活工具</button>
-      <button class="tab" onclick="showCat('office',this)">💼 办公工具</button>
+      <button class="tab" onclick="showCat('dev',this)">🛠️ 开发</button>
+      <button class="tab" onclick="showCat('life',this)">🍀 生活</button>
     </div>
-    <div class="tabs" id="toolTabs">
-      <button class="tab on" data-cat="net" onclick="showTool('dy',this)">抖音无水印</button>
-      <button class="tab" data-cat="net" onclick="showTool('ip',this)">IP 查询</button>
-      <button class="tab" data-cat="codec" onclick="showTool('b64',this)">Base64</button>
-      <button class="tab" data-cat="codec" onclick="showTool('url',this)">URL 编解码</button>
-      <button class="tab" data-cat="codec" onclick="showTool('json',this)">JSON 格式化</button>
-      <button class="tab" data-cat="dev" onclick="showTool('ts',this)">时间戳</button>
-      <button class="tab" data-cat="dev" onclick="showTool('pwd',this)">密码生成</button>
-      <button class="tab" data-cat="dev" onclick="showTool('count',this)">字数统计</button>
-      <button class="tab" data-cat="net" onclick="showTool('qr',this)">二维码生成</button>
-      <button class="tab" data-cat="net" onclick="showTool('dns',this)">DNS 查询</button>
-      <button class="tab" data-cat="codec" onclick="showTool('hash',this)">哈希计算</button>
-      <button class="tab" data-cat="codec" onclick="showTool('jwt',this)">JWT 解析</button>
-      <button class="tab" data-cat="dev" onclick="showTool('regex',this)">正则测试</button>
-      <button class="tab" data-cat="dev" onclick="showTool('uuid',this)">UUID 生成</button>
-      <button class="tab" data-cat="dev" onclick="showTool('base',this)">进制转换</button>
-      <button class="tab" data-cat="dev" onclick="showTool('color',this)">颜色转换</button>
-      <button class="tab" data-cat="life" onclick="showTool('img',this)">图片压缩</button>
-      <button class="tab" data-cat="life" onclick="showTool('bmi',this)">BMI 计算</button>
-      <button class="tab" data-cat="life" onclick="showTool('unit',this)">单位换算</button>
-      <button class="tab" data-cat="life" onclick="showTool('rand',this)">随机抽奖</button>
-      <button class="tab" data-cat="office" onclick="showTool('money',this)">金额大写</button>
-      <button class="tab" data-cat="office" onclick="showTool('datecalc',this)">日期计算</button>
-      <button class="tab" data-cat="office" onclick="showTool('tax',this)">个税计算</button>
-      <button class="tab" data-cat="office" onclick="showTool('loan',this)">房贷计算</button>
-      <button class="tab" data-cat="office" onclick="showTool('weather',this)">天气查询</button>
-      <button class="tab" data-cat="office" onclick="showTool('fx',this)">汇率换算</button>
-      <button class="tab" data-cat="office" onclick="showTool('text',this)">文本处理</button>
-      <button class="tab" data-cat="office" onclick="showTool('tts',this)">文字转语音</button>
-      <button class="tab" data-cat="office" onclick="showTool('pomo',this)">番茄钟</button>
-    </div>
+    <div id="tool-grid"></div>
+    <h3 id="tool-title" style="margin-top:22px;font-size:18px"></h3>
 
 
     <div class="tool" id="tool-dy">
@@ -614,6 +603,57 @@ function pomoStart(min){pomoStop();pomoLeft=min*60;pomoShow();
         osc.start();osc.stop(ctx.currentTime+1.2);}catch(e){}
       alert('⏰ 时间到！');}},1000);}
 function pomoStop(){if(pomoTimer)clearInterval(pomoTimer);pomoTimer=null;}
+</script>
+
+<script>
+const TOOLS=[
+ ['dy','🎬','抖音无水印','net'],['ip','🌍','IP 查询','net'],
+ ['qr','🔳','二维码生成','net'],['dns','🧭','DNS 查询','net'],
+ ['weather','🌤️','天气查询','office'],['fx','💱','汇率换算','office'],
+ ['money','🧾','金额大写','office'],['datecalc','📅','日期计算','office'],
+ ['tax','💰','个税计算','office'],['loan','🏠','房贷计算','office'],
+ ['text','📝','文本处理','office'],['tts','🔊','文字转语音','office'],
+ ['pomo','🍅','番茄钟','office'],
+ ['b64','🔤','Base64','codec'],['url','🔗','URL 编解码','codec'],
+ ['json','🧩','JSON 格式化','codec'],['hash','🔐','哈希计算','codec'],
+ ['jwt','🎫','JWT 解析','codec'],
+ ['ts','⏱️','时间戳','dev'],['pwd','🔑','密码生成','dev'],
+ ['count','🔢','字数统计','dev'],['regex','🎯','正则测试','dev'],
+ ['uuid','🆔','UUID 生成','dev'],['base','♻️','进制转换','dev'],
+ ['color','🎨','颜色转换','dev'],
+ ['img','🖼️','图片压缩','life'],['bmi','⚖️','BMI 计算','life'],
+ ['unit','📏','单位换算','life'],['rand','🎲','随机抽奖','life']];
+let curCat='all',curTool='dy';
+const grid=document.getElementById('tool-grid');
+function renderGrid(){
+  const q=document.getElementById('tool-search').value.trim().toLowerCase();
+  grid.innerHTML='';
+  TOOLS.filter(([id,e,name,cat])=>(curCat==='all'||cat===curCat)&&
+      (!q||name.toLowerCase().includes(q)||id.includes(q)))
+    .forEach(([id,e,name])=>{
+      const b=document.createElement('button');
+      b.className='tool-btn'+(id===curTool?' on':'');
+      b.innerHTML='<span class="e">'+e+'</span>'+name;
+      b.onclick=()=>openTool(id,e,name);
+      grid.appendChild(b);});
+  if(!grid.children.length)
+    grid.innerHTML='<p style="grid-column:1/-1;color:#8b93a7;font-size:14px;padding:8px 2px">没找到这个工具，换个关键词试试</p>';
+}
+function openTool(id,e,name){
+  curTool=id;
+  document.querySelectorAll('.tool').forEach(t=>t.style.display='none');
+  const panel=document.getElementById('tool-'+id);
+  panel.style.display='block';
+  document.getElementById('tool-title').textContent=e+' '+name;
+  renderGrid();
+}
+function showCat(cat,btn){
+  curCat=cat;
+  document.querySelectorAll('#cats .tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');renderGrid();
+}
+document.getElementById('tool-search').addEventListener('input',renderGrid);
+openTool('dy','🎬','抖音无水印');
 </script>
 </body>
 </html>
