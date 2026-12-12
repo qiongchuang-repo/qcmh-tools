@@ -10,10 +10,25 @@ MOBILE_UA = ("Mozilla/5.0 (Linux; Android 13; 2210132C Build/TKQ1.220829.002) "
 DESKTOP_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36")
 
-def fetch(url, ua, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": ua})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.geturl(), r.read().decode("utf-8", "ignore")
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def resolve(url, ua, timeout=15):
+    """Follow redirects by header only; never download page bodies."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    for _ in range(5):
+        req = urllib.request.Request(url, headers={"User-Agent": ua})
+        try:
+            with opener.open(req, timeout=timeout) as r:
+                return r.geturl()
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location")
+            if e.code in (301, 302, 303, 307, 308) and loc:
+                url = urllib.parse.urljoin(url, loc)
+                continue
+            raise
+    return url
 
 def parse_douyin(text):
     m = re.search(r"https?://[^\s\"'<>]+", text)
@@ -21,7 +36,7 @@ def parse_douyin(text):
         return {"ok": False, "error": "没找到链接，把抖音分享文案整段粘贴进来"}
     url = m.group(0).rstrip("'\"，。；,.;")
     try:
-        final, _ = fetch(url, DESKTOP_UA)
+        final = resolve(url, DESKTOP_UA)
     except Exception as e:
         return {"ok": False, "error": f"打开分享链接失败：{e}"}
     m = (re.search(r"/video/(\d+)", final) or re.search(r"/note/(\d+)", final)
